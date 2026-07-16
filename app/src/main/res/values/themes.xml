@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.MobileFanavacard.Splash" parent="Theme.SplashScreen">
+
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/fanava</item>
+
+        <item name="postSplashScreenTheme">@style/Theme.MobileFanavacard</item>
+
+        <!-- Icon background (optional) -->
+        <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+
+    </style>
+
+    <style name="Theme.MobileFanavacard" parent="Theme.Material3.DayNight.NoActionBar">
+    </style>
+
+</resources>
