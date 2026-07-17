@@ -1,9 +1,9 @@
 package com.fanavacard.mobile.features.card.presentation.mapper.dto
 
+import com.fanavacard.mobile.core.money.domain.model.valueObject.Currency
+import com.fanavacard.mobile.core.money.presentation.mapper.dto.CurrencyUiMapper
 import com.fanavacard.mobile.core.money.presentation.model.valueObject.CurrencyUiModel
-import com.fanavacard.mobile.features.card.domain.model.aggregate.CardData
 import com.fanavacard.mobile.features.card.domain.model.valueObject.Balance
-import com.fanavacard.mobile.features.card.presentation.model.aggregate.CardUiModel
 import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiModel
 import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiState
 
@@ -13,9 +13,10 @@ fun Balance.toBalanceUiModelMapper(
 ): BalanceUiModel = BalanceUiModel(
     label = "Balance",
     value = amount.toString(),
-    currency = CurrencyUiModel(
-        code = currencyCode,
-        displayName = ,
-        icon =
-    )
+    currency = runCatching { Currency.valueOf(currencyCode) }
+        .map(CurrencyUiMapper::map)
+        .getOrElse {
+            // Unknown/unsupported ISO code — degrade gracefully instead of crashing the mapper.
+            CurrencyUiModel(code = currencyCode, displayName = currencyCode, icon = null)
+        }
 )

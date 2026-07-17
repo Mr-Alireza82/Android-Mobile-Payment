@@ -1,0 +1,131 @@
+diff --git a/app/src/main/java/com/fanavacard/mobile/features/card/domain/model/valueObject/Balance.kt b/app/src/main/java/com/fanavacard/mobile/features/card/domain/model/valueObject/Balance.kt
+deleted file mode 100644
+index c3d203c..0000000
+--- a/app/src/main/java/com/fanavacard/mobile/features/card/domain/model/valueObject/Balance.kt
++++ /dev/null
+@@ -1,6 +0,0 @@
+-package com.fanavacard.mobile.features.card.domain.model.valueObject
+-
+-data class Balance(
+-    val amount: Bank,
+-    val currencyCode: String
+-)
+diff --git a/app/src/main/java/com/fanavacard/mobile/features/card/domain/repository/CardRepository.kt b/app/src/main/java/com/fanavacard/mobile/features/card/domain/repository/CardRepository.kt
+index 992027c..75d6dd1 100644
+--- a/app/src/main/java/com/fanavacard/mobile/features/card/domain/repository/CardRepository.kt
++++ b/app/src/main/java/com/fanavacard/mobile/features/card/domain/repository/CardRepository.kt
+@@ -1,16 +1,16 @@
+ package com.fanavacard.mobile.features.card.domain.repository
+ 
++import com.fanavacard.mobile.core.money.domain.model.valueObject.Money
+ import com.fanavacard.mobile.features.card.domain.model.aggregate.CardData
+ import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
+ import com.fanavacard.mobile.features.card.domain.model.entity.CardId
+-import com.fanavacard.mobile.features.card.domain.model.valueObject.Balance
+ import kotlinx.coroutines.flow.Flow
+ 
+ interface CardRepository {
+ 
+     fun observeCards(): Flow<List<CardData>>
+ 
+-    suspend fun getBalance(cardId: CardId): Result<Balance>
++    suspend fun getBalance(cardId: CardId): Result<Money>
+ 
+     suspend fun add(card: CardRegistration)
+ 
+diff --git a/app/src/main/java/com/fanavacard/mobile/features/card/domain/usecase/GetCardBalanceUseCase.kt b/app/src/main/java/com/fanavacard/mobile/features/card/domain/usecase/GetCardBalanceUseCase.kt
+index 0548f1f..7a7e02f 100644
+--- a/app/src/main/java/com/fanavacard/mobile/features/card/domain/usecase/GetCardBalanceUseCase.kt
++++ b/app/src/main/java/com/fanavacard/mobile/features/card/domain/usecase/GetCardBalanceUseCase.kt
+@@ -1,13 +1,13 @@
+ // domain/usecase/GetCardBalanceUseCase.kt
+ package com.fanavacard.mobile.features.card.domain.usecase
+ 
++import com.fanavacard.mobile.core.money.domain.model.valueObject.Money
+ import com.fanavacard.mobile.features.card.domain.model.entity.CardId
+-import com.fanavacard.mobile.features.card.domain.model.valueObject.Balance
+ import com.fanavacard.mobile.features.card.domain.repository.CardRepository
+ import javax.inject.Inject
+ 
+ class GetCardBalanceUseCase @Inject constructor(
+     private val repository: CardRepository
+ ) {
+-    suspend operator fun invoke(cardId: CardId): Result<Balance> = repository.getBalance(cardId)
++    suspend operator fun invoke(cardId: CardId): Result<Money> = repository.getBalance(cardId)
+ }
+diff --git a/app/src/main/java/com/fanavacard/mobile/features/card/infrastructure/repository/CardRepositoryImpl.kt b/app/src/main/java/com/fanavacard/mobile/features/card/infrastructure/repository/CardRepositoryImpl.kt
+index 8f0c2af..47daf65 100644
+--- a/app/src/main/java/com/fanavacard/mobile/features/card/infrastructure/repository/CardRepositoryImpl.kt
++++ b/app/src/main/java/com/fanavacard/mobile/features/card/infrastructure/repository/CardRepositoryImpl.kt
+@@ -1,9 +1,10 @@
+ package com.fanavacard.mobile.features.card.infrastructure.repository
+ 
++import com.fanavacard.mobile.core.money.domain.model.valueObject.Currency
++import com.fanavacard.mobile.core.money.domain.model.valueObject.Money
+ import com.fanavacard.mobile.features.card.domain.model.aggregate.CardData
+ import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
+ import com.fanavacard.mobile.features.card.domain.model.entity.CardId
+-import com.fanavacard.mobile.features.card.domain.model.valueObject.Balance
+ import com.fanavacard.mobile.features.card.domain.model.valueObject.Bank
+ import com.fanavacard.mobile.features.card.domain.model.valueObject.CardExpireDate
+ import com.fanavacard.mobile.features.card.domain.model.valueObject.CardNumber
+@@ -44,9 +45,9 @@ class CardRepositoryImpl @Inject constructor(
+ 
+     override fun observeCards(): Flow<List<CardData>> = cards.asStateFlow()
+ 
+-    override suspend fun getBalance(cardId: CardId): Result<Balance> {
++    override suspend fun getBalance(cardId: CardId): Result<Money> {
+         delay(600) // lets you actually see BalanceUiState.Loading
+-        return Result.success(Balance(amount = BigDecimal("4250000"), currencyCode = "IRR"))
++        return Result.success(Money.of(BigDecimal("4250000"), Currency.IRR))
+     }
+ 
+     override suspend fun add(card: CardRegistration) {
+diff --git a/app/src/main/java/com/fanavacard/mobile/features/card/presentation/mapper/dto/BalanceToBalanceUiModelMapper.kt b/app/src/main/java/com/fanavacard/mobile/features/card/presentation/mapper/dto/BalanceToBalanceUiModelMapper.kt
+deleted file mode 100644
+index 1419808..0000000
+--- a/app/src/main/java/com/fanavacard/mobile/features/card/presentation/mapper/dto/BalanceToBalanceUiModelMapper.kt
++++ /dev/null
+@@ -1,21 +0,0 @@
+-package com.fanavacard.mobile.features.card.presentation.mapper.dto
+-
+-import com.fanavacard.mobile.core.money.presentation.model.valueObject.CurrencyUiModel
+-import com.fanavacard.mobile.features.card.domain.model.aggregate.CardData
+-import com.fanavacard.mobile.features.card.domain.model.valueObject.Balance
+-import com.fanavacard.mobile.features.card.presentation.model.aggregate.CardUiModel
+-import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiModel
+-import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiState
+-
+-fun Balance.toBalanceUiModelMapper(
+-    balance: BalanceUiState = BalanceUiState.Hidden,
+-    isFavorite: Boolean = false
+-): BalanceUiModel = BalanceUiModel(
+-    label = "Balance",
+-    value = amount.toString(),
+-    currency = CurrencyUiModel(
+-        code = currencyCode,
+-        displayName = ,
+-        icon =
+-    )
+-)
+diff --git a/app/src/main/java/com/fanavacard/mobile/features/home/presentation/viewmodel/HomeViewModel.kt b/app/src/main/java/com/fanavacard/mobile/features/home/presentation/viewmodel/HomeViewModel.kt
+index 2c83210..419c1fe 100644
+--- a/app/src/main/java/com/fanavacard/mobile/features/home/presentation/viewmodel/HomeViewModel.kt
++++ b/app/src/main/java/com/fanavacard/mobile/features/home/presentation/viewmodel/HomeViewModel.kt
+@@ -5,6 +5,7 @@ import com.fanavacard.mobile.core.mvi.MviViewModel
+ import com.fanavacard.mobile.features.card.domain.model.entity.CardId
+ import com.fanavacard.mobile.features.card.domain.usecase.GetCardBalanceUseCase
+ import com.fanavacard.mobile.features.card.domain.usecase.ObserveCardsUseCase
++import com.fanavacard.mobile.features.card.presentation.mapper.dto.toBalanceUiModel
+ import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiState
+ import com.fanavacard.mobile.features.home.presentation.contract.HomeEvent
+ import com.fanavacard.mobile.features.home.presentation.contract.HomeIntent
+@@ -78,7 +79,7 @@ class HomeViewModel @Inject constructor(
+ 
+         viewModelScope.launch {
+             getCardBalanceUseCase(id)
+-                .onSuccess { balance -> updateBalance(id, BalanceUiState.Visible(balance.toUiModel())) }
++                .onSuccess { balance -> updateBalance(id, BalanceUiState.Visible(balance.toBalanceUiModel(label = "Balance"))) }
+                 .onFailure { throwable -> updateBalance(id, BalanceUiState.Error(throwable.toUserMessage())) }
+         }
+     }

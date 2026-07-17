@@ -5,6 +5,7 @@ import com.fanavacard.mobile.core.mvi.MviViewModel
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
 import com.fanavacard.mobile.features.card.domain.usecase.GetCardBalanceUseCase
 import com.fanavacard.mobile.features.card.domain.usecase.ObserveCardsUseCase
+import com.fanavacard.mobile.features.card.presentation.mapper.dto.toBalanceUiModelMapper
 import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiState
 import com.fanavacard.mobile.features.home.presentation.contract.HomeEvent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeIntent
@@ -78,7 +79,7 @@ class HomeViewModel @Inject constructor(
 
         viewModelScope.launch {
             getCardBalanceUseCase(id)
-                .onSuccess { balance -> updateBalance(id, BalanceUiState.Visible(balance.toUiModel())) }
+                .onSuccess { balance -> updateBalance(id, BalanceUiState.Visible(balance.toBalanceUiModelMapper())) }
                 .onFailure { throwable -> updateBalance(id, BalanceUiState.Error(throwable.toUserMessage())) }
         }
     }
