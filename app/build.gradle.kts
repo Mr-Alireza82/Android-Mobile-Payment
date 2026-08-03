@@ -4,9 +4,19 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.room)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
+    signingConfigs {
+        getByName("debug") {
+            storePassword = "techno1397"
+            keyPassword = "techno1397"
+            keyAlias = "techno"
+            storeFile =
+                file("D:\\Companies\\FanAvaCard\\App\\P3\\Sign\\AppSign\\jks_generated_by_Bahareh\\FNV2.jks")
+        }
+    }
     namespace = "com.fanavacard.mobile"
     compileSdk {
         version = release(37) {
@@ -42,6 +52,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -49,6 +60,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     room {

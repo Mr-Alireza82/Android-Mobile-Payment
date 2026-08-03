@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.fanavacard.mobile.core.money.presentation.model.valueObject.CurrencyUiModel
 import com.fanavacard.mobile.core.ui.card.component.BalanceChip
-import com.fanavacard.mobile.core.ui.card.model.valueObject.BalanceUiModel
+import com.fanavacard.mobile.core.ui.card.model.valueObject.MoneyUiModel
 
 @Preview(showBackground = true)
 @Composable
@@ -16,7 +16,7 @@ private fun BalanceChipPreview() {
 
         BalanceChip(
 
-            balance = BalanceUiModel(
+            balance = MoneyUiModel(
 
                 label = "موجودی",
 

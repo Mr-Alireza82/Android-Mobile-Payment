@@ -1,0 +1,14 @@
+package com.fanavacard.mobile.features.card.presentation.addCard.component
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.fanavacard.mobile.core.ui.bank.model.BankPresentation
+
+@Composable
+fun CardTemplate(
+    modifier: Modifier = Modifier,
+    bankUi: BankPresentation,
+    cardNumber: String
+) {
+
+}

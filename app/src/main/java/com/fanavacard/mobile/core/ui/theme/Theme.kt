@@ -11,31 +11,71 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
+    // Brand
     primary = DarkBlue,
     secondary = DarkRed,
     tertiary = Pink80,
+
+    // Background
+    background = DarkBackground,
     onBackground = White,
-    surface = LightGray,
-    onSurface = DarkGray,
-    surfaceVariant = LightLightGray,
-    background = DarkGray,
+
+    // Base Surface
+    surface = DarkBackground,
+    onSurface = White,
+
+    // Tonal Surfaces
+    surfaceContainerLowest = DarkBackground,
+    surfaceContainerLow = DarkCard,
+    surfaceContainer = DarkCardHigh,
+    surfaceContainerHigh = DarkCardHighest,
+    surfaceContainerHighest = DarkCardTop,
+
+    // Variants
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkOnSurfaceVariant,
+
+    // Borders
+    outline = DarkBorder,
+    outlineVariant = DarkBorderVariant,
+
+    // Misc
     onTertiary = Gray,
     tertiaryContainer = Purple40,
-    onTertiaryContainer = PurpleGrey40
 )
 
 private val LightColorScheme = lightColorScheme(
+    // Brand
     primary = LightBlue,
     secondary = LightRed,
     tertiary = Pink40,
-    onBackground = DarkGray,
-    surface = LightGray,
-    onSurface = DarkGray,
-    surfaceVariant = LightLightGray,
-    background = White,
+
+    // Background
+    background = LightBackground,
+    onBackground = Black,
+
+    // Base Surface
+    surface = LightBackground,
+    onSurface = Black,
+
+    // Tonal Surfaces
+    surfaceContainerLowest = White,
+    surfaceContainerLow = LightCard,
+    surfaceContainer = LightCardHigh,
+    surfaceContainerHigh = LightCardHighest,
+    surfaceContainerHighest = LightRed,
+
+    // Variants
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightOnSurfaceVariant,
+
+    // Borders
+    outline = LightBorder,
+    outlineVariant = LightBorderVariant,
+
+    // Misc
     onTertiary = Gray,
     tertiaryContainer = Purple80,
-    onTertiaryContainer = PurpleGrey80
 )
 
 @Composable

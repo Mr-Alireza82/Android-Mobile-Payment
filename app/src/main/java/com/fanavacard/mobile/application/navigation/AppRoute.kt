@@ -2,10 +2,11 @@ package com.fanavacard.mobile.application.navigation
 
 import kotlinx.serialization.Serializable
 
+sealed interface AppRoute
+
 @Serializable
-sealed class AppRoute {
+object Home : AppRoute
 
-    @Serializable
-    data object Home : AppRoute()
 
-}
+@Serializable
+object AddCard : AppRoute

@@ -2,14 +2,22 @@ package com.fanavacard.mobile.features.home.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.fanavacard.mobile.core.mvi.MviViewModel
+import com.fanavacard.mobile.features.card.application.usecase.GetCardBalanceUseCase
+import com.fanavacard.mobile.features.card.application.usecase.ObserveCardsUseCase
+import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
-import com.fanavacard.mobile.features.card.domain.usecase.GetCardBalanceUseCase
-import com.fanavacard.mobile.features.card.domain.usecase.ObserveCardsUseCase
-import com.fanavacard.mobile.features.card.presentation.mapper.dto.toBalanceUiModelMapper
-import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiState
+import com.fanavacard.mobile.features.card.domain.model.valueObject.Bank
+import com.fanavacard.mobile.features.card.domain.model.valueObject.CardExpireDate
+import com.fanavacard.mobile.features.card.domain.model.valueObject.CardNumber
+import com.fanavacard.mobile.features.card.domain.model.valueObject.CardOwnerName
+import com.fanavacard.mobile.features.card.presentation.card.dto.toMoneyUiModel
+import com.fanavacard.mobile.features.card.presentation.card.model.valueObject.BalanceUiState
+import com.fanavacard.mobile.features.home.presentation.contract.CardIntent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeEvent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeIntent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeState
+import com.fanavacard.mobile.features.service.presentation.contract.ServiceIntent
+import com.fanavacard.mobile.features.service.presentation.model.ServiceUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -38,23 +46,40 @@ class HomeViewModel @Inject constructor(
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
 
-            is HomeIntent.PageChanged ->
-                reduce(HomePartialChange.PageSelected(intent.index))
+            is HomeIntent.Card ->
+                when (val cardIntent = intent.card) {
 
-            is HomeIntent.ToggleBalance ->
-                onToggleBalance(intent.id)
+                    is CardIntent.PageChanged ->
+                        reduce(HomePartialChange.PageSelected(cardIntent.index))
 
-            is HomeIntent.ShareCard ->
-                sendEvent(HomeEvent.ShareCard(intent.id))
+                    is CardIntent.ToggleBalance ->
+                        onToggleBalance(cardIntent.id)
 
-            is HomeIntent.MoreClicked ->
-                sendEvent(HomeEvent.ShowCardMenu(intent.id))
+                    is CardIntent.ShareCard ->
+                        sendEvent(HomeEvent.ShareCard(cardIntent.id))
 
-            HomeIntent.AddCardClicked ->
-                sendEvent(HomeEvent.NavigateToAddCard)
+                    is CardIntent.MoreClicked ->
+                        sendEvent(HomeEvent.ShowCardMenu(cardIntent.id))
 
-            HomeIntent.Retry ->
-                observeCards()
+                    CardIntent.AddCardClicked ->
+                        sendEvent(HomeEvent.NavigateToAddCard)
+
+                    CardIntent.Retry ->
+                        observeCards()
+                }
+
+            is HomeIntent.Service -> {
+                when (val serviceIntent = intent.service) {
+
+                    is ServiceIntent.OnBackClicked -> {}
+
+                    is ServiceIntent.MoreClicked ->
+                        sendEvent(HomeEvent.ShowMoreMenu)
+
+                    is ServiceIntent.CardClicked ->
+                        sendEvent(HomeEvent.NavigateToKahroba)
+                }
+            }
         }
     }
 
@@ -62,9 +87,34 @@ class HomeViewModel @Inject constructor(
         observeCardsJob?.cancel()
         observeCardsJob = observeCardsUseCase()
             .onStart { reduce(HomePartialChange.Loading) }
-            .onEach { cards -> reduce(HomePartialChange.CardsLoaded(cards, balanceStates.toMap())) }
+            .onEach { cards ->
+
+                reduce(
+                    HomePartialChange.CardsLoaded(
+                        cards,
+                        balanceStates.toMap()
+                    )
+                )
+            }
             .catch { throwable -> reduce(HomePartialChange.LoadFailed(throwable.toUserMessage())) }
             .launchIn(viewModelScope)
+    }
+
+    private fun observeServices() {
+        val services = listOf(
+            ServiceUiModel(
+                id = CardId(0),
+                label = "Kahroba",
+                icon = CardNumber("6037991234567890"),
+                expireDate = CardExpireDate(2028, 12),
+                ownerName = CardOwnerName("John Doe")
+            ),
+            CardRegistration(
+                bank = Bank.MELLI,
+                cardNumber = CardNumber("6037999876543210"),
+                expireDate = CardExpireDate(2027, 10),
+                ownerName = CardOwnerName("Jane Smith")
+            ),
     }
 
     private fun onToggleBalance(id: CardId) {
@@ -79,7 +129,7 @@ class HomeViewModel @Inject constructor(
 
         viewModelScope.launch {
             getCardBalanceUseCase(id)
-                .onSuccess { balance -> updateBalance(id, BalanceUiState.Visible(balance.toBalanceUiModelMapper())) }
+                .onSuccess { balance -> updateBalance(id, BalanceUiState.Visible(balance.toMoneyUiModel("Balance"))) }
                 .onFailure { throwable -> updateBalance(id, BalanceUiState.Error(throwable.toUserMessage())) }
         }
     }

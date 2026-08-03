@@ -1,3 +1,4 @@
+/*
 package com.fanavacard.mobile.application.startup.presenation.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -30,3 +31,4 @@ class StartupViewModel @Inject constructor(
         }
     }
 }
+*/

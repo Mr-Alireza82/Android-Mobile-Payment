@@ -2,7 +2,7 @@ package com.fanavacard.mobile.features.home.presentation.viewmodel
 
 import com.fanavacard.mobile.features.card.domain.model.aggregate.CardData
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
-import com.fanavacard.mobile.features.card.presentation.model.valueObject.BalanceUiState
+import com.fanavacard.mobile.features.card.presentation.card.model.valueObject.BalanceUiState
 
 /** VM-only — never exposed to the UI. */
 sealed interface HomePartialChange {

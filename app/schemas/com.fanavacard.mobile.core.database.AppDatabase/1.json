@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c2adef33ddac4f6efb5428fd197ac9e5",
+    "identityHash": "08d4578c4672f611e66eee1cb29216e7",
     "entities": [
       {
         "tableName": "cards",
@@ -51,11 +51,35 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "detectBank",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`startingPan` TEXT NOT NULL, `bank` TEXT NOT NULL, PRIMARY KEY(`startingPan`))",
+        "fields": [
+          {
+            "fieldPath": "startingPan",
+            "columnName": "startingPan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bank",
+            "columnName": "bank",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "startingPan"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c2adef33ddac4f6efb5428fd197ac9e5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '08d4578c4672f611e66eee1cb29216e7')"
     ]
   }
 }

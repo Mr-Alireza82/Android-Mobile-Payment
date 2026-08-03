@@ -7,7 +7,7 @@ data class BankPresentation(
 
     val displayName: String,
 
-    val colors: BankColors,
+    val colors: BankColorScheme,
 
     val logo: @Composable (Modifier) -> Unit
 

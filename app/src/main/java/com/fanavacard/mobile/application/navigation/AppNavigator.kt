@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.fanavacard.mobile.features.card.presentation.addCard.screen.AddCardScreen
 import com.fanavacard.mobile.features.home.presentation.screen.HomeScreen
 
 @Composable
@@ -16,18 +17,24 @@ fun AppNavigator(
 ) {
     NavHost(
         navController = navController,
-        startDestination = AppRoute.Home,
+        startDestination = Home,
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { ExitTransition.None }
     ) {
 
-        composable<AppRoute.Home> {
+        composable<Home> {
 
             HomeScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onNavigateToKahroba = {
+                    navController.navigate(AddCard)  // TODO
+                },
                 onNavigateToAddCard = {
-                    // share
+                    navController.navigate(AddCard)
                 },
                 onShareCard = {
                     // share
@@ -35,6 +42,16 @@ fun AppNavigator(
                 onShowCardMenu = {
                     // bottom sheet
                 }
+            )
+        }
+
+        composable<AddCard> {
+
+            AddCardScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onAddCard = { }
             )
         }
     }
