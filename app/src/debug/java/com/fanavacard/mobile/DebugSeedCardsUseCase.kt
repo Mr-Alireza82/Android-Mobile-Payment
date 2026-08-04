@@ -8,13 +8,23 @@ import com.fanavacard.mobile.features.card.domain.model.valueObject.CardNumber
 import com.fanavacard.mobile.features.card.domain.model.valueObject.CardOwnerName
 import com.fanavacard.mobile.features.card.infrastructure.database.card.CardDao
 import com.fanavacard.mobile.features.card.infrastructure.mapper.toEntity
+import com.fanavacard.mobile.features.service.domain.model.aggregate.ServiceRegistrationModel
+import com.fanavacard.mobile.features.service.domain.model.valueObject.Services
+import com.fanavacard.mobile.features.service.infrastructure.database.ServiceDao
+import com.fanavacard.mobile.features.service.infrastructure.mapper.toServiceEntity
 import javax.inject.Inject
 
 class DebugSeedCardsUseCase @Inject constructor(
-    private val cardDao: CardDao
+    private val cardDao: CardDao,
+    private val serviceDao: ServiceDao,
 ) : SeedCardsUseCase {
 
     override suspend fun invoke() {
+        loadCards()
+        loadServices()
+    }
+
+    private suspend fun loadCards() {
 
         // Don't seed twice
         if (cardDao.count() > 0) return
@@ -65,5 +75,24 @@ class DebugSeedCardsUseCase @Inject constructor(
         )
 
         cardDao.insertAll(cards.map { it.toEntity() })
+    }
+
+    private suspend fun loadServices() {
+
+        // Don't seed twice
+        if (serviceDao.count() > 0) return
+
+        val services = listOf(
+
+            ServiceRegistrationModel(
+                label = Services.KAHROBA
+            ),
+
+            ServiceRegistrationModel(
+                label = Services.BALANCE
+            ),
+        )
+
+        serviceDao.insertAll(services.map { it.toServiceEntity() })
     }
 }

@@ -4,20 +4,15 @@ import androidx.lifecycle.viewModelScope
 import com.fanavacard.mobile.core.mvi.MviViewModel
 import com.fanavacard.mobile.features.card.application.usecase.GetCardBalanceUseCase
 import com.fanavacard.mobile.features.card.application.usecase.ObserveCardsUseCase
-import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
-import com.fanavacard.mobile.features.card.domain.model.valueObject.Bank
-import com.fanavacard.mobile.features.card.domain.model.valueObject.CardExpireDate
-import com.fanavacard.mobile.features.card.domain.model.valueObject.CardNumber
-import com.fanavacard.mobile.features.card.domain.model.valueObject.CardOwnerName
 import com.fanavacard.mobile.features.card.presentation.card.dto.toMoneyUiModel
 import com.fanavacard.mobile.features.card.presentation.card.model.valueObject.BalanceUiState
 import com.fanavacard.mobile.features.home.presentation.contract.CardIntent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeEvent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeIntent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeState
+import com.fanavacard.mobile.features.service.application.usecase.ObserveServicesUseCase
 import com.fanavacard.mobile.features.service.presentation.contract.ServiceIntent
-import com.fanavacard.mobile.features.service.presentation.model.ServiceUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -30,6 +25,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val observeCardsUseCase: ObserveCardsUseCase,
+    private val observeServicesUseCase: ObserveServicesUseCase,
     private val getCardBalanceUseCase: GetCardBalanceUseCase
 ) : MviViewModel<HomeState, HomeIntent, HomeEvent, HomePartialChange>(
     initialState = HomeState(),
@@ -38,9 +34,11 @@ class HomeViewModel @Inject constructor(
 
     private val balanceStates = mutableMapOf<CardId, BalanceUiState>()
     private var observeCardsJob: Job? = null
+    private var observeServicesJob: Job? = null
 
     init {
         observeCards()
+        observeServices()
     }
 
     override fun onIntent(intent: HomeIntent) {
@@ -101,20 +99,20 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun observeServices() {
-        val services = listOf(
-            ServiceUiModel(
-                id = CardId(0),
-                label = "Kahroba",
-                icon = CardNumber("6037991234567890"),
-                expireDate = CardExpireDate(2028, 12),
-                ownerName = CardOwnerName("John Doe")
-            ),
-            CardRegistration(
-                bank = Bank.MELLI,
-                cardNumber = CardNumber("6037999876543210"),
-                expireDate = CardExpireDate(2027, 10),
-                ownerName = CardOwnerName("Jane Smith")
-            ),
+        observeServicesJob?.cancel()
+        observeServicesJob = observeServicesUseCase()
+/*            .onStart { reduce(HomePartialChange.Loading) }
+            .onEach { cards ->
+
+                reduce(
+                    HomePartialChange.CardsLoaded(
+                        cards,
+                        balanceStates.toMap()
+                    )
+                )
+            }
+            .catch { throwable -> reduce(HomePartialChange.LoadFailed(throwable.toUserMessage())) }*/  // TODO
+            .launchIn(viewModelScope)
     }
 
     private fun onToggleBalance(id: CardId) {

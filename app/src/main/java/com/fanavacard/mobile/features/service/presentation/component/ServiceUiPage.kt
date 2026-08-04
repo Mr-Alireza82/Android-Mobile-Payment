@@ -10,19 +10,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
 import com.fanavacard.mobile.features.card.presentation.card.component.CardItemContainer
-import com.fanavacard.mobile.features.service.presentation.model.ServiceUiModel
+import com.fanavacard.mobile.features.service.domain.model.aggregate.ServiceModel
+import com.fanavacard.mobile.features.service.presentation.mapper.toServiceUiModel
 
 @Composable
 fun ServiceUiPage(
-    item: ServiceUiModel,
+    item: ServiceModel,
     onCardClick: (CardId) -> Unit
 ) {
+
+    val uiItem = item.toServiceUiModel()
 
     CardItemContainer(
         modifier = Modifier,
         onClick = { onCardClick(item.id) },
         colors = CardDefaults.cardColors(
-            containerColor = item.colors.secondary
+            containerColor = uiItem.colors.secondary
         )
     ) {
         ServiceCardItem()

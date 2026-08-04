@@ -8,7 +8,7 @@ import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.Add
 import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.BankCardItem
 import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.CardPagerItem
 import com.fanavacard.mobile.features.card.presentation.card.model.valueObject.BalanceUiState
-import com.fanavacard.mobile.features.home.presentation.contract.HomeContent
+import com.fanavacard.mobile.features.home.presentation.contract.CardContent
 import com.fanavacard.mobile.features.home.presentation.contract.HomeState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
@@ -22,28 +22,33 @@ object HomeReducer : Reducer<HomeState, HomePartialChange> {
         when (change) {
 
             HomePartialChange.Loading ->
-                state.copy(content = HomeContent.Loading)
+                state.withCardContent(CardContent.Loading)
 
             is HomePartialChange.LoadFailed ->
-                state.copy(content = HomeContent.Error(change.message))
+                state.withCardContent(CardContent.Error(change.message))
 
             is HomePartialChange.CardsLoaded -> {
 
-                val content = buildContent(
+                val pages = buildPages(
                     cards = change.cards,
                     balances = change.balances
                 )
 
-                val maxIndex = (content.pages.size - 1).coerceAtLeast(0)
+                val previousIndex = (state.card.content as? CardContent.Data)?.selectedIndex ?: 0
+                val maxIndex = (pages.size - 1).coerceAtLeast(0)
 
-                state.copy(
-                    content = content,
-                    selectedIndex = state.selectedIndex.coerceIn(0, maxIndex)
+                state.withCardContent(
+                    CardContent.Data(
+                        pages = pages,
+                        selectedIndex = previousIndex.coerceIn(0, maxIndex)
+                    )
                 )
             }
 
             is HomePartialChange.PageSelected ->
-                state.copy(selectedIndex = change.index)
+                state.updateData { data ->
+                    data.copy(selectedIndex = change.index)
+                }
 
             is HomePartialChange.BalanceChanged ->
                 state.updateData { data ->
@@ -56,12 +61,11 @@ object HomeReducer : Reducer<HomeState, HomePartialChange> {
                 }
         }
 
-    private fun buildContent(
+    private fun buildPages(
         cards: List<CardData>,
         balances: Map<CardId, BalanceUiState>
-    ): HomeContent.Data {
-
-        val pages: ImmutableList<CardPagerItem> = buildList<CardPagerItem> {
+    ): ImmutableList<CardPagerItem> =
+        buildList<CardPagerItem> {
             add(AddCardItem)
             addAll(
                 cards.map { card ->
@@ -74,20 +78,16 @@ object HomeReducer : Reducer<HomeState, HomePartialChange> {
             )
         }.toPersistentList()
 
-        return HomeContent.Data(
-            pages = pages
-        )
-    }
+    private fun HomeState.withCardContent(content: CardContent): HomeState =
+        copy(card = card.copy(content = content))
 
     private inline fun HomeState.updateData(
-        transform: (HomeContent.Data) -> HomeContent.Data
+        transform: (CardContent.Data) -> CardContent.Data
     ): HomeState {
 
-        val data = content as? HomeContent.Data ?: return this
+        val data = card.content as? CardContent.Data ?: return this
 
-        return copy(
-            content = transform(data)
-        )
+        return withCardContent(transform(data))
     }
 
     private fun ImmutableList<CardPagerItem>.replacingBalance(

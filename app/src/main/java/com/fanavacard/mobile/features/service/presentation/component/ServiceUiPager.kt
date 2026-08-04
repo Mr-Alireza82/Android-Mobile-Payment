@@ -9,14 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
-import com.fanavacard.mobile.features.service.presentation.model.ServiceUiModel
+import com.fanavacard.mobile.features.service.domain.model.aggregate.ServiceModel
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun ServiceUiPager(
     modifier: Modifier = Modifier,
+    cardWidth: Dp,
     edgePadding: Dp,
-    pages: ImmutableList<ServiceUiModel>,
+    pageSpacing: Dp,
+    pages: ImmutableList<ServiceModel>,
     onCardClick: (CardId) -> Unit,
     onMoreClick: () -> Unit
 ) {
@@ -29,8 +31,8 @@ fun ServiceUiPager(
     HorizontalPager(
         state = pagerState,
         modifier = modifier,
-        pageSpacing = pages[0].spacing,
-        pageSize = PageSize.Fixed(pages[0].resolution),
+        pageSpacing = pageSpacing,
+        pageSize = PageSize.Fixed(cardWidth),
         contentPadding = PaddingValues(horizontal = edgePadding),
         beyondViewportPageCount = 1,
         snapPosition = SnapPosition.Center,
