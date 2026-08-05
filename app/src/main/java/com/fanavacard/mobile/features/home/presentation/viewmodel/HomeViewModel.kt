@@ -48,7 +48,7 @@ class HomeViewModel @Inject constructor(
                 when (val cardIntent = intent.card) {
 
                     is CardIntent.PageChanged ->
-                        reduce(HomePartialChange.PageSelected(cardIntent.index))
+                        reduce(HomePartialChange.Card(CardPartialChange.PageSelected(cardIntent.index)))
 
                     is CardIntent.ToggleBalance ->
                         onToggleBalance(cardIntent.id)
@@ -66,7 +66,7 @@ class HomeViewModel @Inject constructor(
                         observeCards()
                 }
 
-            is HomeIntent.Service -> {
+            is HomeIntent.Service ->
                 when (val serviceIntent = intent.service) {
 
                     is ServiceIntent.OnBackClicked -> {}
@@ -76,42 +76,44 @@ class HomeViewModel @Inject constructor(
 
                     is ServiceIntent.CardClicked ->
                         sendEvent(HomeEvent.NavigateToKahroba)
+
+                    ServiceIntent.Retry ->
+                        observeServices()
                 }
-            }
         }
     }
 
     private fun observeCards() {
         observeCardsJob?.cancel()
         observeCardsJob = observeCardsUseCase()
-            .onStart { reduce(HomePartialChange.Loading) }
+            .onStart { reduce(HomePartialChange.Card(CardPartialChange.Loading)) }
             .onEach { cards ->
 
                 reduce(
-                    HomePartialChange.CardsLoaded(
-                        cards,
-                        balanceStates.toMap()
+                    HomePartialChange.Card(
+                        CardPartialChange.CardsLoaded(
+                            cards,
+                            balanceStates.toMap()
+                        )
                     )
                 )
             }
-            .catch { throwable -> reduce(HomePartialChange.LoadFailed(throwable.toUserMessage())) }
+            .catch { throwable ->
+                reduce(HomePartialChange.Card(CardPartialChange.LoadFailed(throwable.toUserMessage())))
+            }
             .launchIn(viewModelScope)
     }
 
     private fun observeServices() {
         observeServicesJob?.cancel()
         observeServicesJob = observeServicesUseCase()
-/*            .onStart { reduce(HomePartialChange.Loading) }
-            .onEach { cards ->
-
-                reduce(
-                    HomePartialChange.CardsLoaded(
-                        cards,
-                        balanceStates.toMap()
-                    )
-                )
+            .onStart { reduce(HomePartialChange.Service(ServicePartialChange.Loading)) }
+            .onEach { services ->
+                reduce(HomePartialChange.Service(ServicePartialChange.ServicesLoaded(services)))
             }
-            .catch { throwable -> reduce(HomePartialChange.LoadFailed(throwable.toUserMessage())) }*/  // TODO
+            .catch { throwable ->
+                reduce(HomePartialChange.Service(ServicePartialChange.LoadFailed(throwable.toUserMessage())))
+            }
             .launchIn(viewModelScope)
     }
 
@@ -134,7 +136,7 @@ class HomeViewModel @Inject constructor(
 
     private fun updateBalance(id: CardId, balance: BalanceUiState) {
         balanceStates[id] = balance
-        reduce(HomePartialChange.BalanceChanged(id, balance))
+        reduce(HomePartialChange.Card(CardPartialChange.BalanceChanged(id, balance)))
     }
 }
 

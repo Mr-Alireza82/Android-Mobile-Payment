@@ -1,6 +1,5 @@
 package com.fanavacard.mobile.features.home.presentation.screen
 
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +39,7 @@ import com.fanavacard.mobile.features.home.presentation.contract.HomeServiceStat
 import com.fanavacard.mobile.features.home.presentation.contract.ServiceContent
 import com.fanavacard.mobile.features.home.presentation.viewmodel.HomeViewModel
 import com.fanavacard.mobile.features.service.presentation.component.ServiceUiPager
+import com.fanavacard.mobile.features.service.presentation.contract.ServiceIntent
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -79,34 +78,22 @@ fun HomeScreen(
 
     Scaffold(modifier = modifier) { padding ->
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
 
-            val screen = rememberScreenSize()
-            val cardWidth = screen.widthDp / 2.6f
-            val edgePadding = (screen.widthDp - cardWidth) / 2
-
-            val context = LocalContext.current
-
             CardPaging(
-                context = context,
                 viewModel = viewModel,
-                cardState = state.card,
-                cardWidth = cardWidth,
-                edgePadding = edgePadding
+                cardState = state.card
             )
 
-            Spacer(Modifier.padding(100.dp))
+            Spacer(Modifier.padding(30.dp))
 
             ServicePaging(
-                context = context,
                 viewModel = viewModel,
-                serviceState = state.service,
-                cardWidth = cardWidth,
-                edgePadding = edgePadding
+                serviceState = state.service
             )
         }
     }
@@ -114,20 +101,24 @@ fun HomeScreen(
 
 @Composable
 private fun CardPaging(
-    context: Context,
     viewModel: HomeViewModel,
-    cardState: HomeCardState,
-    cardWidth: Dp,
-    edgePadding: Dp
+    cardState: HomeCardState
 ) {
+
+    val screen = rememberScreenSize()
+    val cardWidth = screen.widthDp / 2.6f
+    val edgePadding = (screen.widthDp - cardWidth) / 2
+    val aspectRatio = 0.75f
+
+    val context = LocalContext.current
 
     when (val content = cardState.content) {
 
         CardContent.Loading ->
-            CardLoadingContent(modifier = Modifier.fillMaxSize())
+            LoadingContent(modifier = Modifier.fillMaxSize())
 
         is CardContent.Error ->
-            CardErrorContent(
+            ErrorContent(
                 modifier = Modifier.fillMaxSize(),
                 message = content.message,
                 onRetry = {
@@ -137,9 +128,11 @@ private fun CardPaging(
 
         is CardContent.Data ->
             CardPager(
+                modifier = Modifier.fillMaxWidth(),
                 cardWidth = cardWidth,
                 edgePadding = if (content.pages.size == 1) edgePadding else 20.dp,
-                modifier = Modifier.fillMaxWidth(),
+                pageSpacing = 10.dp,
+                aspectRatio = aspectRatio,
                 pages = content.pages,
                 selectedPage = content.selectedIndex,
 
@@ -172,24 +165,28 @@ private fun CardPaging(
 
 @Composable
 private fun ServicePaging(
-    context: Context,
     viewModel: HomeViewModel,
-    serviceState: HomeServiceState,
-    cardWidth: Dp,
-    edgePadding: Dp
+    serviceState: HomeServiceState
 ) {
+
+    val screen = rememberScreenSize()
+    val cardWidth = screen.widthDp / 6f
+    val edgePadding = (screen.widthDp - cardWidth) / 2
+    val aspectRatio = 1f
+
+    val context = LocalContext.current
 
     when (val content = serviceState.content) {
 
         ServiceContent.Loading ->
-            ServiceLoadingContent(modifier = Modifier.fillMaxSize())
+            LoadingContent(modifier = Modifier.fillMaxSize())
 
         is ServiceContent.Error ->
-            ServiceErrorContent(
+            ErrorContent(
                 modifier = Modifier.fillMaxSize(),
                 message = content.message,
                 onRetry = {
-                    viewModel.onIntent(HomeIntent.Card(CardIntent.Retry))
+                    viewModel.onIntent(HomeIntent.Service(ServiceIntent.Retry))
                 }
             )
 
@@ -198,7 +195,8 @@ private fun ServicePaging(
                 modifier = Modifier.fillMaxWidth(),
                 cardWidth = cardWidth,
                 edgePadding = if (content.pages.size == 1) edgePadding else 20.dp,
-                pageSpacing = 30.dp,
+                pageSpacing = 25.dp,
+                aspectRatio = aspectRatio,
                 pages = content.pages,
 
                 onCardClick = {
@@ -212,54 +210,15 @@ private fun ServicePaging(
     }
 }
 
-
 @Composable
-private fun ServiceLoadingContent(modifier: Modifier = Modifier) {
+private fun LoadingContent(modifier: Modifier = Modifier) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         CircularProgressIndicator()
     }
 }
 
 @Composable
-private fun ServiceErrorContent(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Warning,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(40.dp)
-        )
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 12.dp)
-        )
-        TextButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) {
-            Text("Retry")
-        }
-    }
-}
-
-
-
-@Composable
-private fun CardLoadingContent(modifier: Modifier = Modifier) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
-    }
-}
-
-@Composable
-private fun CardErrorContent(
+private fun ErrorContent(
     message: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier

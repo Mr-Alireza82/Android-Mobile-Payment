@@ -89,8 +89,24 @@ class DebugSeedCardsUseCase @Inject constructor(
             ),
 
             ServiceRegistrationModel(
-                label = Services.BALANCE
+                label = Services.CARD_TO_CARD
             ),
+
+            ServiceRegistrationModel(
+                label = Services.INTERNET
+            ),
+
+            ServiceRegistrationModel(
+                label = Services.CHARGE
+            ),
+
+            ServiceRegistrationModel(
+                label = Services.RECEIPT
+            ),
+
+            ServiceRegistrationModel(
+                label = Services.BALANCE
+            )
         )
 
         serviceDao.insertAll(services.map { it.toServiceEntity() })

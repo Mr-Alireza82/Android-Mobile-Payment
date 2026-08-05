@@ -1,5 +1,6 @@
 package com.fanavacard.mobile.features.card.presentation.card.component
 
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,6 +12,7 @@ import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.Car
 
 @Composable
 fun CardPagerPage(
+    aspectRatio: Float,
     item: CardPagerItem,
     onCardClick: (CardId) -> Unit,
     onShareClick: (CardId) -> Unit,
@@ -22,6 +24,7 @@ fun CardPagerPage(
     when (item) {
         is BankCardItem ->
             BankCardPageContent(
+                aspectRatio =  aspectRatio,
                 item = item,
                 onCardClick = onCardClick,
                 onShareClick = onShareClick,
@@ -31,6 +34,7 @@ fun CardPagerPage(
 
         AddCardItem ->
             AddCardPageContent(
+                aspectRatio =  aspectRatio,
                 onAddCard = onAddCard
             )
     }
@@ -38,6 +42,7 @@ fun CardPagerPage(
 
 @Composable
 private fun BankCardPageContent(
+    aspectRatio: Float,
     item: BankCardItem,
     onCardClick: (CardId) -> Unit,
     onShareClick: (CardId) -> Unit,
@@ -48,7 +53,7 @@ private fun BankCardPageContent(
     val presentation = item.card.bank.presentation()
 
     CardItemContainer(
-        modifier = Modifier,
+        modifier = Modifier.aspectRatio(aspectRatio),
         onClick = { onCardClick(item.card.id) },
         colors = CardDefaults.cardColors(
             containerColor = presentation.colors.secondary
@@ -65,11 +70,12 @@ private fun BankCardPageContent(
 
 @Composable
 private fun AddCardPageContent(
+    aspectRatio: Float,
     onAddCard: () -> Unit
 ) {
 
     CardItemContainer(
-        modifier = Modifier,
+        modifier = Modifier.aspectRatio(aspectRatio),
         onClick = onAddCard
     ) {
         AddCardUiItem()

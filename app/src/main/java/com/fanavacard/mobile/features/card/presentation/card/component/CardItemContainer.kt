@@ -1,7 +1,6 @@
 package com.fanavacard.mobile.features.card.presentation.card.component
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
@@ -22,14 +21,14 @@ internal fun CardItemContainer(
         defaultElevation = 1.dp
     ),
     border: BorderStroke? = BorderStroke(
-        1.dp,
-        MaterialTheme.colorScheme.outline
+        width = 1.dp,
+        color = MaterialTheme.colorScheme.outline
     ),
     content: @Composable () -> Unit
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier.aspectRatio(0.75f),
+        modifier = modifier,
         shape = CardDefaults.elevatedShape,
         colors = colors,
         border = border,

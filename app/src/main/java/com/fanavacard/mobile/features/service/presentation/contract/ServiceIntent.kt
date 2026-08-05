@@ -9,4 +9,6 @@ sealed interface ServiceIntent {
     data class MoreClicked(val id: CardId) : ServiceIntent
 
     data class CardClicked(val id: CardId) : ServiceIntent
+
+    data object Retry : ServiceIntent
 }

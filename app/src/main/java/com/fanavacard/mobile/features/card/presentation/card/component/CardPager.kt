@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
 import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.CardPagerItem
 import kotlinx.collections.immutable.ImmutableList
@@ -18,11 +17,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun CardPager(
+    modifier: Modifier = Modifier,
     cardWidth: Dp,
     edgePadding: Dp,
+    pageSpacing: Dp,
+    aspectRatio: Float,
     pages: ImmutableList<CardPagerItem>,
     selectedPage: Int,
-    modifier: Modifier = Modifier,
     onPageChanged: (Int) -> Unit,
     onCardClick: (CardId) -> Unit,
     onShareClick: (CardId) -> Unit,
@@ -30,6 +31,8 @@ fun CardPager(
     onShowBalance: (CardId) -> Unit,
     onAddCard: () -> Unit
 ) {
+
+    if (pages.isEmpty()) return
 
     val pagerState = rememberPagerState(
         initialPage = selectedPage,
@@ -53,7 +56,7 @@ fun CardPager(
     HorizontalPager(
         state = pagerState,
         modifier = modifier,
-        pageSpacing = 10.dp,
+        pageSpacing = pageSpacing,
         pageSize = PageSize.Fixed(cardWidth),
         contentPadding = PaddingValues(horizontal = edgePadding),
         beyondViewportPageCount = 1,
@@ -61,6 +64,7 @@ fun CardPager(
         key = { pages[it].key }
     ) { page ->
         CardPagerPage(
+            aspectRatio =  aspectRatio,
             item = pages[page],
             onCardClick = onCardClick,
             onShareClick = onShareClick,
