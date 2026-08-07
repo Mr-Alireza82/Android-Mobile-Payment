@@ -2,7 +2,7 @@ package com.fanavacard.mobile.features.service.presentation.mapper
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.fanavacard.mobile.core.ui.bank.component.FanavaLogo
+import com.fanavacard.mobile.core.bank.presentation.component.FanavaLogo
 import com.fanavacard.mobile.features.service.domain.model.aggregate.ServiceModel
 import com.fanavacard.mobile.features.service.domain.model.valueObject.Services
 import com.fanavacard.mobile.features.service.presentation.model.ServiceUiModel

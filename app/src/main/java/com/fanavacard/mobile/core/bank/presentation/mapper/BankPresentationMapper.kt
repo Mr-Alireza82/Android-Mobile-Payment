@@ -1,18 +1,19 @@
-package com.fanavacard.mobile.core.ui.bank.mapper
+package com.fanavacard.mobile.core.bank.presentation.mapper
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fanavacard.mobile.R
-import com.fanavacard.mobile.core.ui.bank.component.FanavaLogo
-import com.fanavacard.mobile.core.ui.bank.model.BankColorScheme
-import com.fanavacard.mobile.core.ui.bank.model.BankPresentation
-import com.fanavacard.mobile.core.ui.theme.colors
+import com.fanavacard.mobile.core.bank.presentation.component.FanavaLogo
+import com.fanavacard.mobile.core.bank.presentation.model.BankColorScheme
+import com.fanavacard.mobile.core.bank.presentation.model.BankPresentation
+import com.fanavacard.mobile.core.bank.presentation.model.colors
 import com.fanavacard.mobile.features.card.domain.model.valueObject.Bank
 
 @Composable
 fun Bank.presentation(): BankPresentation {
 
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val dark = isSystemInDarkTheme()
 
     val bankColors = colors(dark)
 

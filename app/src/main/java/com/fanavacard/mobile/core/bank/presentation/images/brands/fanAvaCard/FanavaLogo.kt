@@ -1,4 +1,4 @@
-package com.fanavacard.mobile.core.ui.image.banks
+package com.fanavacard.mobile.core.bank.presentation.images.brands.fanAvaCard
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

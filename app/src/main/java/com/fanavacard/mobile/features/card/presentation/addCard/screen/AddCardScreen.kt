@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.fanavacard.mobile.core.ui.bank.mapper.presentation
+import com.fanavacard.mobile.core.bank.presentation.mapper.presentation
 import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
 import com.fanavacard.mobile.features.card.presentation.addCard.component.CardTemplate
 import com.fanavacard.mobile.features.card.presentation.addCard.contract.AddCardIntent

@@ -1,4 +1,4 @@
-package com.fanavacard.mobile.core.ui.bank.component
+package com.fanavacard.mobile.core.bank.presentation.component
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.tooling.preview.Preview
-import com.fanavacard.mobile.core.ui.image.banks.fanAvaCardSquare
+import com.fanavacard.mobile.core.bank.presentation.images.brands.fanAvaCard.fanAvaCardSquare
 import com.fanavacard.mobile.core.ui.theme.MobileFanavacardTheme
 
 @Composable

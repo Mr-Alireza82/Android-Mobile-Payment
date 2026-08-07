@@ -22,8 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.fanavacard.mobile.core.ui.bank.model.BankColorScheme
-import com.fanavacard.mobile.core.ui.theme.colors
+import com.fanavacard.mobile.core.bank.presentation.model.BankColorScheme
+import com.fanavacard.mobile.core.bank.presentation.model.colors
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
 import com.fanavacard.mobile.features.card.presentation.card.component.CardItemContainer
 import com.fanavacard.mobile.features.service.presentation.mapper.icon

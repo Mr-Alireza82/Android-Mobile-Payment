@@ -1,4 +1,4 @@
-package com.fanavacard.mobile.core.ui.image
+package com.fanavacard.mobile.core.bank.presentation.images
 
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.vector.ImageVector

@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.fanavacard.mobile.core.ui.bank.mapper.presentation
+import com.fanavacard.mobile.core.bank.presentation.mapper.presentation
 import com.fanavacard.mobile.features.card.domain.model.entity.CardId
 import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.AddCardItem
 import com.fanavacard.mobile.features.card.presentation.card.model.aggregate.BankCardItem

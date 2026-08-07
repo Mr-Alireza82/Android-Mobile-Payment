@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fanavacard.mobile.core.money.presentation.component.CurrencyIcon
-import com.fanavacard.mobile.core.ui.bank.model.BankPresentation
+import com.fanavacard.mobile.core.bank.presentation.model.BankPresentation
 import com.fanavacard.mobile.features.card.presentation.card.model.valueObject.BalanceUiState
 import com.fanavacard.mobile.features.card.presentation.card.model.valueObject.MoneyUiModel
 

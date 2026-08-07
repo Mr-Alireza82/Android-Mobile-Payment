@@ -1,7 +1,6 @@
-package com.fanavacard.mobile.core.ui.theme
+package com.fanavacard.mobile.core.bank.presentation.model
 
 import androidx.compose.ui.graphics.Color
-import com.fanavacard.mobile.core.ui.bank.model.BankColorScheme
 import com.fanavacard.mobile.features.card.domain.model.valueObject.Bank
 
 

@@ -1,4 +1,4 @@
-package com.fanavacard.mobile.core.ui.bank.model
+package com.fanavacard.mobile.core.bank.presentation.model
 
 import androidx.compose.ui.graphics.Color
 

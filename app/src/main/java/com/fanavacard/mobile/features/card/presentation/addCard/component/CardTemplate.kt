@@ -2,7 +2,7 @@ package com.fanavacard.mobile.features.card.presentation.addCard.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.fanavacard.mobile.core.ui.bank.model.BankPresentation
+import com.fanavacard.mobile.core.bank.presentation.model.BankPresentation
 
 @Composable
 fun CardTemplate(

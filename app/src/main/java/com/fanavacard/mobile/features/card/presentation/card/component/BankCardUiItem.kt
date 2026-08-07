@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.fanavacard.mobile.core.ui.bank.mapper.presentation
-import com.fanavacard.mobile.core.ui.bank.model.BankPresentation
+import com.fanavacard.mobile.core.bank.presentation.mapper.presentation
+import com.fanavacard.mobile.core.bank.presentation.model.BankPresentation
 import com.fanavacard.mobile.core.ui.card.preview.model.entity.CardPreviewData
 import com.fanavacard.mobile.core.ui.component.ActionButton
 import com.fanavacard.mobile.core.ui.theme.MobileFanavacardTheme
