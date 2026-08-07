@@ -8,12 +8,14 @@ import androidx.compose.material3.CardElevation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun CardItemContainer(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    shape: Shape = CardDefaults.elevatedShape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ),
@@ -29,7 +31,7 @@ internal fun CardItemContainer(
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = CardDefaults.elevatedShape,
+        shape = shape,
         colors = colors,
         border = border,
         elevation = elevation

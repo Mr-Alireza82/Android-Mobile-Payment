@@ -8,7 +8,10 @@ import com.fanavacard.mobile.core.ui.bank.model.BankPresentation
 fun CardTemplate(
     modifier: Modifier = Modifier,
     bankUi: BankPresentation,
-    cardNumber: String
+    cardNumber: String,
+    expireMonth: String,
+    expireYear: String,
+    title: String
 ) {
 
 }

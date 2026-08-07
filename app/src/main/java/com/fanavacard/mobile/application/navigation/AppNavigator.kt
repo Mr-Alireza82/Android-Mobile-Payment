@@ -51,6 +51,7 @@ fun AppNavigator(
                 onBack = {
                     navController.popBackStack()
                 },
+                onScanCard = { },
                 onAddCard = { }
             )
         }

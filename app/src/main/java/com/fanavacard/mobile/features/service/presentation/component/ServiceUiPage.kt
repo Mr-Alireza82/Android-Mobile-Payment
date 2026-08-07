@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fanavacard.mobile.core.ui.bank.model.BankColorScheme
 import com.fanavacard.mobile.core.ui.theme.colors
@@ -28,6 +31,7 @@ import com.fanavacard.mobile.features.service.presentation.model.ServiceUiModel
 
 @Composable
 fun ServiceUiPage(
+    modifier: Modifier = Modifier,
     aspectRatio: Float,
     item: ServiceUiModel,
     onCardClick: (CardId) -> Unit
@@ -36,12 +40,17 @@ fun ServiceUiPage(
     val colors = item.label.colors(isSystemInDarkTheme())
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         CardItemContainer(
-            modifier = Modifier.aspectRatio(aspectRatio),
+            // fillMaxWidth first so aspectRatio derives height from the width this item
+            // was actually given (see ServiceUiPager), instead of from an unconstrained one.
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(aspectRatio),
             onClick = { onCardClick(item.id) },
+            shape = RoundedCornerShape(20.dp), // tune this to taste — see CardItemContainer
             colors = CardDefaults.cardColors(
                 containerColor = colors.secondary
             ),
@@ -57,7 +66,7 @@ fun ServiceUiPage(
             )
         }
 
-        Spacer(modifier = Modifier.padding(6.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
             modifier = Modifier.fillMaxWidth(),
@@ -65,7 +74,9 @@ fun ServiceUiPage(
             color = colors.content,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Normal,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
