@@ -15,6 +15,7 @@ fun CardEntity.toCardRegistration(): CardRegistration {
             year = expireYear,
             month = expireMonth
         ),
-        ownerName = CardOwnerName(ownerName)
+        ownerName = CardOwnerName(ownerName),
+        defaultCard = defaultCard
     )
 }

@@ -34,43 +34,50 @@ class DebugSeedCardsUseCase @Inject constructor(
                 bank = Bank.FANAVA,
                 cardNumber = CardNumber("6037991234567890"),
                 expireDate = CardExpireDate(2028, 12),
-                ownerName = CardOwnerName("John Doe")
+                ownerName = CardOwnerName("John Doe"),
+                defaultCard = true
             ),
             CardRegistration(
                 bank = Bank.MELLI,
                 cardNumber = CardNumber("6037999876543210"),
                 expireDate = CardExpireDate(2027, 10),
-                ownerName = CardOwnerName("Jane Smith")
+                ownerName = CardOwnerName("Jane Smith"),
+                defaultCard = false
             ),
             CardRegistration(
                 bank = Bank.BLUBANK,
                 cardNumber = CardNumber("6219861111222233"),
                 expireDate = CardExpireDate(2029, 5),
-                ownerName = CardOwnerName("Alex Johnson")
+                ownerName = CardOwnerName("Alex Johnson"),
+                defaultCard = false
             ),
             CardRegistration(
                 bank = Bank.SADERAT,
                 cardNumber = CardNumber("6219867771222233"),
                 expireDate = CardExpireDate(2028, 8),
-                ownerName = CardOwnerName("Alex Johnson")
+                ownerName = CardOwnerName("Alex Johnson"),
+                defaultCard = false
             ),
             CardRegistration(
                 bank = Bank.PASARGADd,
                 cardNumber = CardNumber("6219861114422233"),
                 expireDate = CardExpireDate(2026, 1),
-                ownerName = CardOwnerName("Alex Johnson")
+                ownerName = CardOwnerName("Alex Johnson"),
+                defaultCard = false
             ),
             CardRegistration(
                 bank = Bank.TEJARAT,
                 cardNumber = CardNumber("6219861122222233"),
                 expireDate = CardExpireDate(2024, 2),
-                ownerName = CardOwnerName("Alex Johnson")
+                ownerName = CardOwnerName("Alex Johnson"),
+                defaultCard = false
             ),
             CardRegistration(
                 bank = Bank.UNKNOWN,
                 cardNumber = CardNumber("6219861551222233"),
                 expireDate = CardExpireDate(2022, 7),
-                ownerName = CardOwnerName("Alex Johnson")
+                ownerName = CardOwnerName("Alex Johnson"),
+                defaultCard = false
             )
         )
 

@@ -1,7 +1,5 @@
 package com.fanavacard.mobile.features.card.presentation.addCard.contract
 
-import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
-
 sealed interface AddCardIntent {
 
     data class CardNumberChanged(val number: String) : AddCardIntent
@@ -14,5 +12,5 @@ sealed interface AddCardIntent {
 
     data class DefaultCardChange(val default: Boolean) : AddCardIntent
 
-    data class AddCardClicked(val card: CardRegistration) : AddCardIntent
+    data object AddCardClicked : AddCardIntent
 }

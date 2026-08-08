@@ -63,7 +63,7 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerLow = LightCard,
     surfaceContainer = LightCardHigh,
     surfaceContainerHigh = LightCardHighest,
-    surfaceContainerHighest = LightRed,
+    surfaceContainerHighest = LightCardTop,
 
     // Variants
     surfaceVariant = LightSurfaceVariant,

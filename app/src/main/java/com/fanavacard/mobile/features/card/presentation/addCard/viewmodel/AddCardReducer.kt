@@ -11,10 +11,47 @@ object AddCardReducer : Reducer<AddCardState, AddCardPartialChange> {
     ): AddCardState =
         when (change) {
 
-            is AddCardPartialChange.NewCardNumber ->
-                state.copy(cardNumber = change.number)
+            is AddCardPartialChange.CardNumberChanged ->
+                state.copy(
+                    cardNumber = change.number,
+                    cardNumberError = change.error,
+                    isCardNumberReady = change.isReady
+                )
 
             is AddCardPartialChange.BankDetected ->
                 state.copy(bank = change.bank)
+
+            is AddCardPartialChange.ExpireMonthChanged ->
+                state.copy(
+                    expireMonth = change.month,
+                    expireMonthError = change.error,
+                    isExpireMonthReady = change.isReady
+                )
+
+            is AddCardPartialChange.ExpireYearChanged ->
+                state.copy(
+                    expireYear = change.year,
+                    expireYearError = change.error,
+                    isExpireYearReady = change.isReady
+                )
+
+            is AddCardPartialChange.TitleChanged ->
+                state.copy(title = change.title)
+
+            is AddCardPartialChange.DefaultChanged ->
+                state.copy(isDefault = change.default)
+
+            is AddCardPartialChange.ValidationFailed ->
+                state.copy(
+                    cardNumberError = change.cardNumberError,
+                    expireMonthError = change.expireMonthError,
+                    expireYearError = change.expireYearError
+                )
+
+            AddCardPartialChange.Submitting ->
+                state.copy(isSubmitting = true)
+
+            AddCardPartialChange.SubmissionFinished ->
+                state.copy(isSubmitting = false)
         }
 }

@@ -16,5 +16,7 @@ data class CardData(
 
     val expireDate: CardExpireDate,
 
-    val ownerName: CardOwnerName
+    val ownerName: CardOwnerName,
+
+    val defaultCard: Boolean
 )

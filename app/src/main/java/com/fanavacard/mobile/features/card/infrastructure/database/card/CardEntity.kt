@@ -17,5 +17,7 @@ data class CardEntity(
 
     val expireMonth: Int,
 
-    val ownerName: String
+    val ownerName: String,
+
+    val defaultCard: Boolean
 )

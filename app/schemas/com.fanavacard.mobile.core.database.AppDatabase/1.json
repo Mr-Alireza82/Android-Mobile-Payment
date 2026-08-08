@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "77c666cb116bd5b9ae6262dc057f58cc",
+    "identityHash": "9856565445d19eda388b69ee3a7fca09",
     "entities": [
       {
         "tableName": "cards",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank` TEXT NOT NULL, `cardNumber` TEXT NOT NULL, `expireYear` INTEGER NOT NULL, `expireMonth` INTEGER NOT NULL, `ownerName` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank` TEXT NOT NULL, `cardNumber` TEXT NOT NULL, `expireYear` INTEGER NOT NULL, `expireMonth` INTEGER NOT NULL, `ownerName` TEXT NOT NULL, `defaultCard` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -42,6 +42,12 @@
             "fieldPath": "ownerName",
             "columnName": "ownerName",
             "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "defaultCard",
+            "columnName": "defaultCard",
+            "affinity": "INTEGER",
             "notNull": true
           }
         ],
@@ -103,7 +109,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '77c666cb116bd5b9ae6262dc057f58cc')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9856565445d19eda388b69ee3a7fca09')"
     ]
   }
 }

@@ -17,6 +17,7 @@ fun CardEntity.toCardData(): CardData {
             year = expireYear,
             month = expireMonth
         ),
-        ownerName = CardOwnerName(ownerName)
+        ownerName = CardOwnerName(ownerName),
+        defaultCard = defaultCard
     )
 }

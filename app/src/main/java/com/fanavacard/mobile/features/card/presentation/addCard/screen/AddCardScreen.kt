@@ -1,6 +1,8 @@
 package com.fanavacard.mobile.features.card.presentation.addCard.screen
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,32 +12,38 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fanavacard.mobile.core.bank.presentation.mapper.presentation
+import com.fanavacard.mobile.core.ui.component.CardNumberInput
 import com.fanavacard.mobile.features.card.domain.model.aggregate.CardRegistration
 import com.fanavacard.mobile.features.card.presentation.addCard.component.CardTemplate
+import com.fanavacard.mobile.features.card.presentation.addCard.contract.AddCardEvent
 import com.fanavacard.mobile.features.card.presentation.addCard.contract.AddCardIntent
 import com.fanavacard.mobile.features.card.presentation.addCard.viewmodel.AddCardViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AddCardScreen(
@@ -46,31 +54,29 @@ fun AddCardScreen(
     onAddCard: (CardRegistration) -> Unit
 ) {
 
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-    var cardNumber by remember { mutableStateOf("") }
-    var expireMonth by remember { mutableStateOf("") }
-    var expireYear by remember { mutableStateOf("") }
-    var title by remember { mutableStateOf("") }
-    var defaultCard by remember { mutableStateOf(false) }
+    val expireMonthFocus = remember { FocusRequester() }
+    val expireYearFocus = remember { FocusRequester() }
+    val titleFocus = remember { FocusRequester() }
 
-    var cardNumberErrorMessage by rememberSaveable { mutableStateOf("") }
-    var expireMonthErrorMessage by rememberSaveable { mutableStateOf("") }
-    var expireYearErrorMessage by rememberSaveable { mutableStateOf("") }
-    var titleErrorMessage by rememberSaveable { mutableStateOf("") }
-    var defaultCardErrorMessage by rememberSaveable { mutableStateOf("") }
-
-    var isCardNumberError by rememberSaveable { mutableStateOf(false) }
-    var isExpireMonthError by rememberSaveable { mutableStateOf(false) }
-    var isExpireYearError by rememberSaveable { mutableStateOf(false) }
-    var isTitleError by rememberSaveable { mutableStateOf(false) }
-    var isDefaultCardError by rememberSaveable { mutableStateOf(false) }
-
-    fun checkAddCard() {
-        CardRegistration
+    LaunchedEffect(viewModel) {
+        viewModel.events.collectLatest { event ->
+            when (event) {
+                AddCardEvent.OnBack -> onBack()
+                is AddCardEvent.CardAdded -> onAddCard(event.card)
+                is AddCardEvent.ShowMessage ->
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show() // swap for a SnackbarHost when you add one
+            }
+        }
     }
 
-    Column(modifier = modifier.fillMaxSize().padding(10.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
 
         CardTemplate(
             bankUi = state.bank.presentation(),
@@ -82,20 +88,11 @@ fun AddCardScreen(
 
         Spacer(Modifier.height(15.dp))
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-
-            Text(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onScanCard)
-                    .padding(10.dp),
-                text = "Scan Card",
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Normal
-            )
-
-            Spacer(Modifier.weight(1f))
+        // Scan Card / Card Number row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
             Text(
                 text = "Card Number",
@@ -103,20 +100,31 @@ fun AddCardScreen(
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Normal
             )
+
+            Spacer(Modifier.weight(1f))
+
+            Text(
+                modifier = Modifier
+                    .clickable(onClick = onScanCard)
+                    .padding(10.dp),
+                text = "Scan Card",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Normal
+            )
         }
 
-        TextField(
-            value = cardNumber,
-            onValueChange = {
-                cardNumber = it
-                viewModel.onIntent(AddCardIntent.CardNumberChanged(number = it))
+        CardNumberInput(
+            value = state.cardNumber,
+            onValueChange = { number ->
+                viewModel.onIntent(
+                    AddCardIntent.CardNumberChanged(
+                        number = number
+                    )
+                )
             },
-            label = { Text("Card Number") },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal,
-                imeAction = ImeAction.Done
-            ),
-            singleLine = true
+            isError = state.isCardNumberError,
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(Modifier.height(15.dp))
@@ -128,38 +136,93 @@ fun AddCardScreen(
             fontWeight = FontWeight.Normal
         )
 
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(5.dp))
 
-            TextField(
-                value = expireMonth,
+        // Expire month + year
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+
+            OutlinedTextField(
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(expireMonthFocus),
+                value = state.expireMonth,
                 onValueChange = {
-                    expireMonth = it
-                    viewModel.onIntent(AddCardIntent.ExpireMonthChange(month = it))
+                    viewModel.onIntent(
+                        AddCardIntent.ExpireMonthChange(month = it)
+                    )
                 },
-                label = { Text("Expire Month") },
+                label = {
+                    Text("Expire Month")
+                },
+                isError = state.isExpireMonthError,
+                supportingText = state.expireMonthError?.let { message ->
+                    {
+                        Text(message)
+                    }
+                },
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
+                    keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done
                 ),
-                singleLine = true
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (state.isExpireMonthReady) {
+                            expireYearFocus.requestFocus()
+                        }
+                    }
+                ),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             )
 
-            Spacer(Modifier.weight(1f).padding(10.dp))
-
-            TextField(
-                value = expireYear,
+            OutlinedTextField(
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(expireYearFocus),
+                value = state.expireYear,
                 onValueChange = {
-                    expireYear = it
-                    viewModel.onIntent(AddCardIntent.ExpireYearChange(year = it))
+                    viewModel.onIntent(
+                        AddCardIntent.ExpireYearChange(year = it)
+                    )
                 },
-                label = { Text("Expire Year") },
+                label = {
+                    Text("Expire Year")
+                },
+                isError = state.isExpireYearError,
+                supportingText = state.expireYearError?.let { message ->
+                    {
+                        Text(message)
+                    }
+                },
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
+                    keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done
                 ),
-                singleLine = true
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (state.isExpireYearReady) {
+                            titleFocus.requestFocus()
+                        }
+                    }
+                ),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             )
-
         }
 
         Spacer(Modifier.height(15.dp))
@@ -171,28 +234,56 @@ fun AddCardScreen(
             fontWeight = FontWeight.Normal
         )
 
-        TextField(
-            value = title,
+        Spacer(Modifier.height(5.dp))
+
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(titleFocus),
+            value = state.title,
             onValueChange = {
-                title = it
-                viewModel.onIntent(AddCardIntent.TitleChange(title = it))
+                viewModel.onIntent(
+                    AddCardIntent.TitleChange(title = it)
+                )
             },
-            label = { Text("Title") }
+            label = {
+                Text("Title")
+            },
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    viewModel.onIntent(
+                        AddCardIntent.AddCardClicked
+                    )
+                }
+            ),
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                errorContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            )
         )
 
         Spacer(Modifier.height(15.dp))
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-
+        // Default card
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Checkbox(
-                checked = defaultCard,
+                checked = state.isDefault,
                 onCheckedChange = {
-                    defaultCard = it
-                    viewModel.onIntent(AddCardIntent.DefaultCardChange(default = it))
+                    viewModel.onIntent(
+                        AddCardIntent.DefaultCardChange(default = it)
+                    )
                 }
             )
-
-            Spacer(Modifier.height(5.dp))
 
             Text(
                 text = "Set as default card",
@@ -202,21 +293,36 @@ fun AddCardScreen(
             )
         }
 
+        Spacer(Modifier.height(10.dp))
+
+        // Save button
         Button(
-            onClick = { checkAddCard() },
-            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            onClick = {
+                viewModel.onIntent(
+                    AddCardIntent.AddCardClicked
+                )
+            },
+            enabled = !state.isSubmitting,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary
             ),
             contentPadding = PaddingValues(
                 horizontal = 16.dp,
-                vertical = 0.dp
-            )
+                vertical = 16.dp
+            ),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text(
-                text = "Save Card",
+                text = if (state.isSubmitting) {
+                    "Saving..."
+                } else {
+                    "Save Card"
+                },
                 color = MaterialTheme.colorScheme.background,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
             )
         }

@@ -10,6 +10,21 @@ import com.fanavacard.mobile.core.bank.presentation.model.BankPresentation
 import com.fanavacard.mobile.core.bank.presentation.model.colors
 import com.fanavacard.mobile.features.card.domain.model.valueObject.Bank
 
+/**
+ * Non-Composable on purpose — a bank's name doesn't depend on theme, so this is usable
+ * from a ViewModel (e.g. AddCardViewModel's default-title fallback), unlike presentation()
+ * below which needs isSystemInDarkTheme() for colors.
+ */
+fun Bank.displayName(): String = when (this) {
+    Bank.FANAVA -> "Fanava" // presentation() below uses the localized stringResource() instead
+    Bank.BLUBANK -> "BluBank"
+    Bank.MELLI -> "Melli"
+    Bank.SADERAT -> "Saderat"
+    Bank.PASARGADd -> "Pasargad"
+    Bank.TEJARAT -> "Tejarat"
+    Bank.UNKNOWN -> "Unknown Bank"
+}
+
 @Composable
 fun Bank.presentation(): BankPresentation {
 
@@ -17,103 +32,17 @@ fun Bank.presentation(): BankPresentation {
 
     val bankColors = colors(dark)
 
-    return when(this){
+    val name = if (this == Bank.FANAVA) stringResource(R.string.fanava_card) else displayName()
 
-        Bank.FANAVA ->
-            BankPresentation(
-                displayName = stringResource(R.string.fanava_card),
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-
-
-        Bank.BLUBANK ->
-            BankPresentation(
-                displayName = "BluBank",
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-
-
-        Bank.MELLI ->
-            BankPresentation(
-                displayName = "Melli",
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-
-
-        Bank.SADERAT ->
-            BankPresentation(
-                displayName = "Saderat",
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-
-
-        Bank.PASARGADd ->
-            BankPresentation(
-                displayName = "Pasargad",
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-
-
-        Bank.TEJARAT ->
-            BankPresentation(
-                displayName = "Tejarat",
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-
-
-        Bank.UNKNOWN ->
-            BankPresentation(
-                displayName = "Unknown Bank",
-                colors = BankColorScheme(
-                    primary = bankColors.primary,
-                    secondary = bankColors.secondary,
-                    accent = bankColors.accent,
-                    background = bankColors.background,
-                    content = bankColors.content
-                ),
-                logo = { modifier -> FanavaLogo(modifier) }
-            )
-    }
+    return BankPresentation(
+        displayName = name,
+        colors = BankColorScheme(
+            primary = bankColors.primary,
+            secondary = bankColors.secondary,
+            accent = bankColors.accent,
+            background = bankColors.background,
+            content = bankColors.content
+        ),
+        logo = { modifier -> FanavaLogo(modifier) }
+    )
 }

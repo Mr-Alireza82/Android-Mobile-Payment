@@ -13,5 +13,7 @@ data class CardRegistration(
 
     val expireDate: CardExpireDate,
 
-    val ownerName: CardOwnerName
+    val ownerName: CardOwnerName,
+
+    val defaultCard: Boolean
 )
