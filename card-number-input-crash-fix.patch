@@ -1,0 +1,52 @@
+diff --git a/app/src/main/java/com/fanavacard/mobile/core/ui/component/CardNumberInput.kt b/app/src/main/java/com/fanavacard/mobile/core/ui/component/CardNumberInput.kt
+index 07b8993..aaf71d2 100644
+--- a/app/src/main/java/com/fanavacard/mobile/core/ui/component/CardNumberInput.kt
++++ b/app/src/main/java/com/fanavacard/mobile/core/ui/component/CardNumberInput.kt
+@@ -148,23 +148,29 @@ private data class CardNumberVisualTransformation(
+             }
+         }
+ 
+-        return TransformedText(transformed, CardNumberOffsetMapping)
++        return TransformedText(transformed, CardNumberOffsetMapping(digitsLength = digits.length))
+     }
+ }
+ 
+ /**
+- * The transformed text always shows the full 16-slot skeleton (placeholders included), so
+- * this mapping never depends on how many digits are actually typed — it's a fixed function
+- * of DIGIT_COUNT/GROUP_SIZE alone. Verified round-trip correct at every position, including
+- * every group boundary (0..19), which is exactly where the previous version broke down —
+- * mistyping/deleting mid-number landed the cursor at the wrong raw index because the two
+- * separately-laid-out text runs (real invisible field vs. fake overlay) had no shared
+- * coordinate system to map between.
++ * The transformed text always *shows* the full 16-slot skeleton (placeholders included),
++ * but valid cursor positions are bounded by how much has actually been typed — an empty
++ * field only has one valid original offset (0), even though 19 transformed positions are
++ * on screen. Tapping into placeholder territory clamps back to the end of the real text,
++ * it doesn't get treated as a real position. Missing this distinction is exactly what
++ * crashed: a stateless mapping that always allowed offsets up to 16 regardless of the
++ * actual current length violates the framework's validation the moment the field is
++ * shorter than that (crucially, including empty).
++ *
++ * Verified round-trip correct for every offset at every possible length 0..16, not just
++ * the full-length case — that was the gap last time.
+  */
+-private object CardNumberOffsetMapping : OffsetMapping {
++private class CardNumberOffsetMapping(
++    private val digitsLength: Int
++) : OffsetMapping {
+ 
+     override fun originalToTransformed(offset: Int): Int {
+-        val raw = offset.coerceIn(0, DIGIT_COUNT)
++        val raw = offset.coerceIn(0, digitsLength)
+         if (raw == 0) return 0
+         return raw + (raw - 1) / GROUP_SIZE
+     }
+@@ -173,6 +179,6 @@ private object CardNumberOffsetMapping : OffsetMapping {
+         val maxTransformed = DIGIT_COUNT + (DIGIT_COUNT / GROUP_SIZE) - 1
+         val transformed = offset.coerceIn(0, maxTransformed)
+         val separatorsBefore = transformed / (GROUP_SIZE + 1)
+-        return (transformed - separatorsBefore).coerceIn(0, DIGIT_COUNT)
++        return (transformed - separatorsBefore).coerceIn(0, digitsLength)
+     }
+ }
